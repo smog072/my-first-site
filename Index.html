@@ -1,1 +1,792 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-печать и литьё на практике — Мастерская и калькулятор</title>
+  <meta name="description" content="3D-печать, силиконовые формы, литьё и авторские модели. Бесплатный онлайн-калькулятор расчёта стоимости 3D-печати и каталог работ." />
+  <style>
+    :root {
+      --bg-main: #0d0f14;
+      --bg-card: #151922;
+      --bg-card-hover: #1c222e;
+      --bg-input: #0b0d11;
+      --border: #262d3d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-glow: rgba(249, 115, 22, 0.18);
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --radius: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(249, 115, 22, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.06), transparent 35%);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Навигация */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 15, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      color: #fdba74;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.3rem);
+      line-height: 1.15;
+      font-weight: 800;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 660px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Секции */
+    section {
+      padding: 54px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    /* Калькулятор */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .calc-result {
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #242b3a;
+    }
+
+    .result-row strong {
+      color: var(--text-main);
+    }
+
+    .result-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 6px;
+    }
+
+    .result-total span {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .result-total strong {
+      font-size: 1.85rem;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Фильтры и витрина */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #3b465e;
+    }
+
+    .card-preview {
+      height: 150px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d2433 0%, #11151e 100%);
+      border: 1px solid #283144;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(13, 15, 20, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Блок монетизации / партнёрки / Дзен */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .hub-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hub-box h3 {
+      font-size: 1.15rem;
+    }
+
+    .hub-box p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* Подвал */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      margin-top: 40px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .social-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .social-pills a {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .social-pills a:hover {
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 860px) {
+      .calc-grid,
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <span class="logo-badge">3D LAB</span>
+        <span id="brand-name">3D-печать и с чем её едят</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#calculator">Калькулятор печати</a>
+        <a href="#catalog">Витрина и формы</a>
+        <a href="#community">Дзен и поддержка</a>
+      </nav>
+      <a href="#" class="btn btn-primary js-tg-link" target="_blank" rel="noopener">Написать в Telegram</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главный экран -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-tag">Практика • Тесты материалов • Фигурки и молды</div>
+        <h1>3D-печать, литьё и авторские модели <span>без розовых очков</span></h1>
+        <p>
+          Делюсь опытом работы с пластиком, фотополимером, силиконом и гипсом.
+          Считайте стоимость печати в онлайн-калькуляторе, читайте разборы на Дзене и заказывайте готовые изделия или формы.
+        </p>
+        <div class="hero-actions">
+          <a href="#" class="btn btn-primary js-dzen-link" target="_blank" rel="noopener">Читать канал на Дзене</a>
+          <a href="#catalog" class="btn btn-outline">Смотреть витрину работ</a>
+          <a href="#" class="btn btn-outline js-vk-link" target="_blank" rel="noopener">Сообщество ВКонтакте</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Интерактивный калькулятор -->
+    <section id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Калькулятор себестоимости 3D-печати</h2>
+            <p class="section-sub">Быстрый расчёт расхода пластика, электроэнергии и рекомендуемой цены детали</p>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field">
+              <label for="weight">Вес модели с поддержками (г)</label>
+              <input type="number" id="weight" value="65" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="spoolPrice">Цена катушки 1 кг (₽)</label>
+              <input type="number" id="spoolPrice" value="1600" min="100" step="50" />
+            </div>
+            <div class="field">
+              <label for="hours">Время печати (часов)</label>
+              <input type="number" id="hours" value="4.5" min="0.1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="markup">Коэффициент сложности / наценка</label>
+              <select id="markup">
+                <option value="1.5">1.5x — простая деталь без постобработки</option>
+                <option value="2.2" selected>2.2x — стандартный заказ</option>
+                <option value="3.0">3.0x — сложная геометрия / мелкий слой</option>
+                <option value="4.0">4.0x — с зачисткой, грунтовкой или литьём</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="power">Мощность принтера (Вт)</label>
+              <input type="number" id="power" value="150" min="20" step="10" />
+            </div>
+            <div class="field">
+              <label for="kwh">Тариф за 1 кВт·ч (₽)</label>
+              <input type="number" id="kwh" value="6.5" min="1" step="0.1" />
+            </div>
+          </div>
+
+          <div class="calc-result">
+            <div>
+              <div class="result-row">
+                <span>Пластик (с учётом 10% запаса на брак):</span>
+                <strong id="res-material">0 ₽</strong>
+              </div>
+              <div class="result-row">
+                <span>Электроэнергия и амортизация:</span>
+                <strong id="res-energy">0 ₽</strong>
+              </div>
+              <div class="result-row">
+                <span>Чистая себестоимость:</span>
+                <strong id="res-cost">0 ₽</strong>
+              </div>
+            </div>
+
+            <div>
+              <div class="result-total">
+                <span>Итоговая оценка:</span>
+                <strong id="res-total">0 ₽</strong>
+              </div>
+              <a href="#" id="calc-order-btn" class="btn btn-primary" style="width: 100%; margin-top: 14px;" target="_blank" rel="noopener">
+                Заказать печать по расчёту
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Витрина товаров / услуг -->
+    <section id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Витрина изделий, форм и моделей</h2>
+            <p class="section-sub">Готовые работы, силиконовые молды под литьё и индивидуальная 3D-печать на заказ</p>
+          </div>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">Все позиции</button>
+            <button class="filter-btn" data-filter="figures">Фигурки и декор</button>
+            <button class="filter-btn" data-filter="molds">Силиконовые молды</button>
+            <button class="filter-btn" data-filter="custom">Печать на заказ</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cards-container">
+          <article class="card" data-category="figures">
+            <div>
+              <div class="card-preview">
+                <span class="card-badge">Фигурки</span>
+                🗿
+              </div>
+              <h3>Коллекционные фигурки и миниатюры</h3>
+              <p>Печать из фотополимерной смолы высокой детализации или прочного пластика. Возможна грунтовка и ручная роспись.</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">от 650 ₽</span>
+              <a href="#" class="btn btn-outline js-order-item" data-item="Коллекционная фигурка" target="_blank" rel="noopener">Заказать</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="molds">
+            <div>
+              <div class="card-preview">
+                <span class="card-badge">Молды</span>
+                🧪
+              </div>
+              <h3>Силиконовые молды под гипс, смолу и воск</h3>
+              <p>Формы на основе 3D-мастер-моделей с чётким рельефом и удобным съёмом отливки без разрывов краёв.</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">от 800 ₽</span>
+              <a href="#" class="btn btn-outline js-order-item" data-item="Силиконовый молд" target="_blank" rel="noopener">Заказать</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="figures">
+            <div>
+              <div class="card-preview">
+                <span class="card-badge">Аксессуары</span>
+                🔑
+              </div>
+              <h3>Брелоки, кашпо и авторские сувениры</h3>
+              <p>Подвижные игрушки-антистресс, тематические брелоки, новогодние украшения и кашпо для интерьера.</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">от 350 ₽</span>
+              <a href="#" class="btn btn-outline js-order-item" data-item="Авторский сувенир / брелок" target="_blank" rel="noopener">Заказать</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="custom">
+            <div>
+              <div class="card-preview">
+                <span class="card-badge">На заказ</span>
+                ⚙️
+              </div>
+              <h3>Печать технических деталей и прототипов</h3>
+              <p>Изготовление шестерёнок, креплений, корпусов под электронику и мелких запчастей по вашей модели или эскизу.</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">от 400 ₽</span>
+              <a href="#" class="btn btn-outline js-order-item" data-item="Техническая 3D-печать на заказ" target="_blank" rel="noopener">Обсудить</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок монетизации, Дзена и поддержки -->
+    <section id="community">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Полезные материалы и поддержка проекта</h2>
+            <p class="section-sub">Свежие статьи, рабочие площадки и способы поддержать выпуск новых тестов</p>
+          </div>
+        </div>
+
+        <div class="hub-grid">
+          <div class="hub-box">
+            <div>
+              <h3>Статьи и разборы на Дзене</h3>
+              <p>Честные тесты пластиков, разбор брака печати, секреты снятия силиконовых форм и пошаговые гайды по покраске.</p>
+            </div>
+            <a href="#" class="btn btn-primary js-dzen-link" target="_blank" rel="noopener">Перейти в Дзен</a>
+          </div>
+
+          <div class="hub-box">
+            <div>
+              <h3>Каталог и отзывы ВКонтакте</h3>
+              <p>Фотографии готовых заказов, актуальное наличие форм и фигурок, быстрая связь в сообщениях сообщества.</p>
+            </div>
+            <a href="#" class="btn btn-outline js-vk-link" target="_blank" rel="noopener">Открыть группу VK</a>
+          </div>
+
+          <div class="hub-box">
+            <div>
+              <h3>Поддержать мастерскую / Оплата</h3>
+              <p>Удобная ссылка для оплаты индивидуальных заказов или доната на новые катушки пластика и тесты смол.</p>
+            </div>
+            <a href="#" class="btn btn-outline js-donate-link" target="_blank" rel="noopener">Перейти к оплате / донату</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong id="footer-brand">3D-печать и с чем её едят</strong>. Все права защищены.</div>
+      <div class="social-pills">
+        <a href="#" class="js-dzen-link" target="_blank" rel="noopener">Дзен</a>
+        <a href="#" class="js-vk-link" target="_blank" rel="noopener">ВКонтакте</a>
+        <a href="#" class="js-tg-link" target="_blank" rel="noopener">Telegram</a>
+        <a href="#" class="js-donate-link" target="_blank" rel="noopener">Донат / ЮMoney</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // УДОБНЫЕ ЗАГЛУШКИ: замените ссылки ниже на свои реальные
+    // =========================================================
+    const SITE_CONFIG = {
+      brandName: "3D-печать и с чем её едят",
+      dzenUrl: "https://dzen.ru/your_channel_link",       // Ссылка на ваш Дзен
+      vkUrl: "https://vk.com/your_group_link",            // Ссылка на группу ВК
+      telegramUrl: "https://t.me/your_telegram_username", // Ссылка на Telegram для заказов
+      donateUrl: "https://yoomoney.ru/to/your_wallet"     // Ссылка на ЮMoney / Boosty / CloudTips
+    };
+
+    // Применение настроек ко всем кнопкам на странице
+    document.getElementById("brand-name").textContent = SITE_CONFIG.brandName;
+    document.getElementById("footer-brand").textContent = SITE_CONFIG.brandName;
+
+    document.querySelectorAll(".js-dzen-link").forEach(el => el.href = SITE_CONFIG.dzenUrl);
+    document.querySelectorAll(".js-vk-link").forEach(el => el.href = SITE_CONFIG.vkUrl);
+    document.querySelectorAll(".js-tg-link").forEach(el => el.href = SITE_CONFIG.telegramUrl);
+    document.querySelectorAll(".js-donate-link").forEach(el => el.href = SITE_CONFIG.donateUrl);
+
+    // Ссылки заказа конкретных позиций (ведут в VK или Telegram)
+    document.querySelectorAll(".js-order-item").forEach(btn => {
+      btn.href = SITE_CONFIG.vkUrl;
+    });
+
+    // Логика калькулятора 3D-печати
+    const inputs = ["weight", "spoolPrice", "hours", "markup", "power", "kwh"];
+    function calculatePrint() {
+      const weight = parseFloat(document.getElementById("weight").value) || 0;
+      const spoolPrice = parseFloat(document.getElementById("spoolPrice").value) || 0;
+      const hours = parseFloat(document.getElementById("hours").value) || 0;
+      const markup = parseFloat(document.getElementById("markup").value) || 1;
+      const power = parseFloat(document.getElementById("power").value) || 0;
+      const kwh = parseFloat(document.getElementById("kwh").value) || 0;
+
+      const materialCost = (weight / 1000) * spoolPrice * 1.1; // +10% на брак/поддержки
+      const energyCost = (power / 1000) * hours * kwh + (hours * 15); // энергия + 15₽/ч амортизация
+      const baseCost = materialCost + energyCost;
+      const finalPrice = Math.round((baseCost * markup) / 10) * 10;
+
+      document.getElementById("res-material").textContent = Math.round(materialCost) + " ₽";
+      document.getElementById("res-energy").textContent = Math.round(energyCost) + " ₽";
+      document.getElementById("res-cost").textContent = Math.round(baseCost) + " ₽";
+      document.getElementById("res-total").textContent = finalPrice + " ₽";
+
+      const orderBtn = document.getElementById("calc-order-btn");
+      orderBtn.href = SITE_CONFIG.telegramUrl;
+    }
+
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener("input", calculatePrint);
+    });
+    calculatePrint();
+
+    // Фильтрация карточек в витрине
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll("#cards-container .card");
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+
+        cards.forEach(card => {
+          if (filter === "all" || card.dataset.category === filter) {
+            card.style.display = "flex";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
